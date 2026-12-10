@@ -4,7 +4,7 @@ namespace WpAnnouncementBar;
 
 class Settings {
 	public const OPTION_NAME = 'wp_announcement_bar_options';
-	public const ALLOWED_STYLES = array( 'info', 'warning', 'promo' );
+	public const ALLOWED_STYLES = array( 'info', 'warning', 'promo', 'maintenance' );
 
 	/**
 	 * @return array{enabled: bool, message: string, style: string, cta_text: string, cta_url: string, dismissible: bool}
