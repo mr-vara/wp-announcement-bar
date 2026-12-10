@@ -12,6 +12,8 @@
 .wp-announcement-bar--info { background: #1d4ed8; color: #ffffff; }
 .wp-announcement-bar--warning { background: #b45309; color: #ffffff; }
 .wp-announcement-bar--promo { background: #0f766e; color: #ffffff; }
+.wp-announcement-bar--maintenance { background: #7f1d1d; color: #ffffff; }
+.wp-announcement-bar--hidden { display: none; }
 .wp-announcement-bar__inner {
   max-width: 1100px;
   margin: 0 auto;
@@ -26,7 +28,7 @@
   font-weight: 600;
   text-decoration: underline;
 }
-.wp-announcement-bar__dismiss {
+.wp-announcement-bar__close {
   background: rgba(255, 255, 255, 0.2);
   color: inherit;
   border: 0;

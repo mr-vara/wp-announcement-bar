@@ -52,7 +52,7 @@ class Renderer {
 
 		$dismiss = '';
 		if ( ! empty( $opts['dismissible'] ) ) {
-			$dismiss = ' <button type="button" class="wp-announcement-bar__dismiss" aria-label="Dismiss announcement">&times;</button>';
+			$dismiss = ' <button class="wp-announcement-bar__close" type="button" aria-label="Dismiss announcement" data-dismiss-key="wp_announcement_bar_dismissed" data-dismiss-ttl="86400000">&times;</button>';
 		}
 
 		return sprintf(
