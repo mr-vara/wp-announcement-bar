@@ -1,0 +1,49 @@
+name: Release & Verify WordPress Plugin
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+jobs:
+  package-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package plugin zip
+        id: pkg
+        run: |
+          VERSION="${{ github.event.release.tag_name || inputs.version }}"
+          VERSION="${VERSION#v}"
+          FILE="wp-announcement-bar-${VERSION}.zip"
+          mkdir -p /tmp/pkg/wp-announcement-bar
+          cp -R wp-announcement-bar.php includes assets README.md /tmp/pkg/wp-announcement-bar/
+          (cd /tmp/pkg && zip -r "${GITHUB_WORKSPACE}/${FILE}" wp-announcement-bar)
+          echo "file=${FILE}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload plugin zip to public R2 bucket via release-verify
+        id: upload
+        run: |
+          FILE="${{ steps.pkg.outputs.file }}"
+          RESP=$(curl -fsS -X PUT \
+            "https://factory-release-verify.bluehost.workers.dev/artifacts/${{ github.repository }}/${FILE}" \
+            -H "Authorization: Bearer ${{ secrets.FACTORY_VERIFY_TOKEN }}" \
+            -H "Content-Type: application/zip" \
+            --data-binary "@${FILE}")
+          echo "Upload response: ${RESP}"
+          URL=$(echo "${RESP}" | jq -r '.url')
+          echo "artifact_url=${URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger post-release verification in WordPress sandbox
+        run: |
+          curl -fsS -X POST "https://factory-release-verify.bluehost.workers.dev/verify" \
+            -H "Authorization: Bearer ${{ secrets.FACTORY_VERIFY_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"repo\":\"${{ github.repository }}\",\"environment\":\"production\",\"sha\":\"${{ github.sha }}\",\"artifactUrl\":\"${{ steps.upload.outputs.artifact_url }}\",\"deployer\":\"${{ github.actor }}\"}"

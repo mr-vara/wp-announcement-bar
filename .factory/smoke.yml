@@ -1,0 +1,28 @@
+version: 1
+product: wordpress-plugin
+wordpress:
+  pluginSlug: wp-announcement-bar
+  mainFile: wp-announcement-bar.php
+  sandboxUrl: https://playground.wordpress.net
+  wpVersion: latest
+  phpVersion: "8.3"
+defaults:
+  retries: 1
+  retryDelayMs: 3000
+  timeoutMs: 60000
+checks:
+  - name: release-zip-artifact
+    type: artifact
+    covers: ["wp-announcement-bar.php", "includes/**", "assets/**"]
+    expect:
+      status: 200
+      isZip: true
+      minBytes: 1000
+  - name: wp-playground-banner
+    type: wordpress
+    path: /
+    mode: playground
+    waitForSelector: ".wp-announcement-bar"
+    expectText: "Scheduled maintenance"
+    screenshot: true
+    covers: ["wp-announcement-bar.php", "includes/Renderer.php", "includes/Settings.php", "assets/**"]

@@ -1,0 +1,11 @@
+version: 1
+rules:
+  - name: docs-only
+    class: auto
+    paths: ["README.md", "docs/**", "*.md"]
+  - name: plugin-code
+    class: ready
+    paths: ["includes/**", "assets/**", "tests/**"]
+  - name: security-and-ci
+    class: human
+    paths: ["wp-announcement-bar.php", ".github/**", ".factory/**"]

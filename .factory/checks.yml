@@ -1,0 +1,7 @@
+version: 1
+install:
+  - composer install --no-interaction --prefer-dist --no-progress
+lint:
+  - find wp-announcement-bar.php includes tests -name '*.php' -exec php -l {} +
+test:
+  - vendor/bin/phpunit
